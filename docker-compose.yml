@@ -1,0 +1,6 @@
+services:
+  app:
+    build: .
+    network_mode: host   # Linux: reaches Ollama on the host via localhost
+    volumes:
+      - ./data:/app/data
