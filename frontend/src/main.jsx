@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowUp,
@@ -42,7 +42,8 @@ function App() {
   const [uploadStatus, setUploadStatus] = useState("");
   const [documentError, setDocumentError] = useState("");
   const [sending, setSending] = useState(false);
-  const messagesEndRef = useRef(null);
+  const conversationRef = useRef(null);
+  const shouldAutoScrollRef = useRef(true);
   const inputRef = useRef(null);
 
   async function loadDocuments() {
@@ -68,8 +69,11 @@ function App() {
     loadDocuments();
   }, []);
 
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  useLayoutEffect(() => {
+    const conversation = conversationRef.current;
+    if (conversation && shouldAutoScrollRef.current) {
+      conversation.scrollTop = conversation.scrollHeight;
+    }
   }, [messages]);
 
   async function uploadFiles(event) {
@@ -318,7 +322,15 @@ function App() {
           </div>
         </header>
 
-        <section className={`conversation ${messages.length ? "has-messages" : ""}`}>
+        <section
+          ref={conversationRef}
+          className={`conversation ${messages.length ? "has-messages" : ""}`}
+          onScroll={(event) => {
+            const element = event.currentTarget;
+            shouldAutoScrollRef.current =
+              element.scrollHeight - element.clientHeight - element.scrollTop <= 24;
+          }}
+        >
           {messages.length === 0 ? (
             <div className="welcome">
               <div className="welcome-icon"><Sparkles size={23} /></div>
@@ -392,7 +404,6 @@ function App() {
                   </div>
                 </article>
               ))}
-              <div ref={messagesEndRef} />
             </div>
           )}
         </section>
