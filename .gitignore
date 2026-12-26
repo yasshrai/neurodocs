@@ -1,3 +1,5 @@
 .venv/
+node_modules/
+static/
 data/
 __pycache__/

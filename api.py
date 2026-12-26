@@ -43,9 +43,21 @@ def delete(doc_id: str):
 def ask(body: Ask):
     def events():
         try:
+            if body.doc_ids:
+                yield json.dumps({"status": "Searching your selected papers..."}) + "\n"
+            else:
+                yield json.dumps(
+                    {"status": "No papers selected. Preparing a general answer..."}
+                ) + "\n"
             hits = store.search(body.question, body.doc_ids)
             if hits:
                 yield json.dumps({"sources": hits}) + "\n"
+                status = f"Found {len(hits)} relevant passages. Gemma is drafting your answer..."
+            elif body.doc_ids:
+                status = "No matching passages found. Gemma is drafting a general answer..."
+            else:
+                status = "Gemma is drafting your answer..."
+            yield json.dumps({"status": status}) + "\n"
             for token in llm.answer(body.question, hits, body.history):
                 yield json.dumps({"token": token}) + "\n"
         except Exception as e:

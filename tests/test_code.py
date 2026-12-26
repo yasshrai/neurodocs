@@ -33,3 +33,13 @@ def test_answer_without_papers_sends_plain_question(monkeypatch):
         def chat(self, **kwargs):
             sent.update(kwargs)
             return [{"message": {"content": "hello"}}]
+
+    monkeypatch.setattr(llm.ollama, "Client", FakeClient)
+
+    assert "".join(llm.answer("What is photosynthesis?", [], [])) == "hello"
+    assert sent["messages"][0]["content"] == llm.SYSTEM
+    assert "When no paper excerpts are provided, answer normally" in llm.SYSTEM
+    assert sent["messages"][-1] == {
+        "role": "user",
+        "content": "What is photosynthesis?",
+    }
