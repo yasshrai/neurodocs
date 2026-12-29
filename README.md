@@ -40,6 +40,23 @@ terminal running; press `Ctrl+C` to stop the app. Start it again with the same
 command. Uploaded documents are stored in `data/`, and downloaded models remain
 in Docker's `ollama_data` volume.
 
+To restart only the app after the containers have been started:
+
+```bash
+docker compose restart app
+```
+
+If you stopped the stack with `Ctrl+C` or `docker compose down`, start it again
+without rebuilding:
+
+```bash
+docker compose up -d
+```
+
+The models remain in the `ollama_data` volume, so you do not need to download
+them again. Use `docker compose up --build` only when you want to rebuild the app
+image, such as after changing application code or dependencies.
+
 To stop the containers without deleting data:
 
 ```bash
